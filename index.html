@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Hardhat Counter Test</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.11.1/ethers.umd.min.js"></script>
+</head>
+
+<body style="text-align:center;padding-top:50px;font-family:sans-serif;">
+
+<h1>Counter Contract</h1>
+
+<p>Contract:
+  <span id="contractAddress">
+    0x5FbDB2315678afecb367f032d93F642f64180aa3
+  </span>
+</p>
+
+<h2 id="countLabel">Current Count: Loading...</h2>
+
+<button onclick="increment()" style="padding:12px 24px;font-size:16px;">
+  Increment Count
+</button>
+
+<script>
+
+const contractAddress = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
+
+const abi = [
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "by",
+          "type": "uint256"
+        }
+      ],
+      "name": "Increment",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "inc",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "by",
+          "type": "uint256"
+        }
+      ],
+      "name": "incBy",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "x",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ]
+
+let provider;
+let signer;
+let contract;
+
+async function init() {
+
+  if (!window.ethereum) {
+    alert("Install MetaMask first");
+    return;
+  }
+
+  await window.ethereum.request({ method: "eth_requestAccounts" });
+
+  provider = new ethers.BrowserProvider(window.ethereum);
+  signer = await provider.getSigner();
+
+  contract = new ethers.Contract(contractAddress, abi, signer);
+
+  updateCount();
+}
+
+async function updateCount() {
+  try {
+    const count = await contract.x();
+    document.getElementById("countLabel").innerText =
+      "Current Count: " + count.toString();
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+async function increment() {
+  try {
+    document.getElementById("countLabel").innerText = "Processing...";
+
+    const tx = await contract.incBy(1);
+    await tx.wait();
+
+    updateCount();
+  } catch (err) {
+    console.error(err);
+    alert("Transaction failed — check console");
+  }
+}
+
+init();
+
+</script>
+
+</body>
+</html>
